@@ -3,8 +3,6 @@ import { useEffect, useRef } from "react";
 import Map, { Marker, Popup, type MapRef } from "react-map-gl/maplibre";
 import type { StyleSpecification } from "maplibre-gl";
 
-import { MapPin } from "lucide-react";
-
 import "maplibre-gl/dist/maplibre-gl.css";
 
 import type { Post } from "../../features/posts/types";
@@ -36,6 +34,20 @@ interface PostsMapProps {
   onSelectPost: (post: Post | null) => void;
 }
 
+function TeardropMarker({ isSelected }: { isSelected: boolean }) {
+  return (
+    <svg width="26" height="38" viewBox="0 0 26 38" aria-hidden="true">
+      <path
+        d="M13 1C6.373 1 1 6.373 1 13c0 10.5 12 24 12 24s12-13.5 12-24C25 6.373 19.627 1 13 1z"
+        fill={isSelected ? "#b91c1c" : "#ef4444"}
+        stroke="#ffffff"
+        strokeWidth="2"
+      />
+      <circle cx="13" cy="13" r="4.5" fill="#ffffff" />
+    </svg>
+  );
+}
+
 export function PostsMap({
   posts,
   selectedPost,
@@ -63,8 +75,10 @@ export function PostsMap({
           key={post.id}
           longitude={post.longitude}
           latitude={post.latitude}
+          anchor="bottom"
         >
           <button
+            type="button"
             onClick={(e) => {
               e.stopPropagation();
               setSelectedPost(post);
@@ -75,11 +89,9 @@ export function PostsMap({
               cursor: "pointer",
               padding: 0,
             }}
+            aria-label="Select post location"
           >
-            <MapPin
-              color={selectedPost?.id === post.id ? "green" : "black"}
-              size={32}
-            />
+            <TeardropMarker isSelected={selectedPost?.id === post.id} />
           </button>
         </Marker>
       ))}
@@ -99,6 +111,7 @@ export function PostsMap({
             <p
               style={{
                 margin: 0,
+                whiteSpace: "pre-wrap",
               }}
             >
               {selectedPost.caption}
