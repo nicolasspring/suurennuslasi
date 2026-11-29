@@ -62,6 +62,19 @@ class PostRepository(BaseRepository):
         return await super().read_all(session, **filters)
 
     @classmethod
+    async def search(
+        cls, session: AsyncSession, caption: str | None = None
+    ) -> list[Post]:
+        stmt = select(cls.model).options(*cls.load_options)
+        if caption:
+            escaped = (
+                caption.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+            )
+            stmt = stmt.where(cls.model.caption.ilike(f"%{escaped}%", escape="\\"))
+        result = await session.execute(stmt)
+        return list(result.scalars().all())
+
+    @classmethod
     async def update(
         cls,
         session: AsyncSession,
