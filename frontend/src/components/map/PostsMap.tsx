@@ -35,6 +35,13 @@ interface PostsMapProps {
   onSelectPost: (post: Post | null) => void;
 }
 
+const POPUP_FOCUS_PADDING = {
+  top: 56,
+  right: 24,
+  bottom: 280,
+  left: 24,
+} as const;
+
 function TeardropMarker({ isSelected }: { isSelected: boolean }) {
   return (
     <svg width="26" height="38" viewBox="0 0 26 38" aria-hidden="true">
@@ -60,6 +67,8 @@ export function PostsMap({
     if (selectedPost && hasCoordinates(selectedPost)) {
       mapRef.current?.flyTo({
         center: [selectedPost.longitude, selectedPost.latitude],
+        padding: POPUP_FOCUS_PADDING,
+        duration: 450,
       });
     }
   }, [selectedPost]);
