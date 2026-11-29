@@ -6,6 +6,7 @@ import type { StyleSpecification } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 
 import type { Post } from "../../features/posts/types";
+import { PostPopupContent } from "../posts/PostPopupContent";
 
 const mapStyle: StyleSpecification = {
   version: 8,
@@ -101,22 +102,10 @@ export function PostsMap({
           longitude={selectedPost.longitude}
           latitude={selectedPost.latitude}
           anchor="top"
+          maxWidth="320px"
           onClose={() => setSelectedPost(null)}
         >
-          <div
-            style={{
-              maxWidth: 200,
-            }}
-          >
-            <p
-              style={{
-                margin: 0,
-                whiteSpace: "pre-wrap",
-              }}
-            >
-              {selectedPost.caption}
-            </p>
-          </div>
+          <PostPopupContent post={selectedPost} />
         </Popup>
       )}
     </Map>
