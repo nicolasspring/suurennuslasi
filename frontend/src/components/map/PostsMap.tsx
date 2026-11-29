@@ -1,12 +1,26 @@
 import { useEffect, useRef } from "react";
 
 import Map, { Marker, Popup, type MapRef } from "react-map-gl/maplibre";
-
-import { MapPin } from "lucide-react";
+import type { StyleSpecification } from "maplibre-gl";
 
 import "maplibre-gl/dist/maplibre-gl.css";
 
 import type { Post } from "../../features/posts/types";
+
+const mapStyle: StyleSpecification = {
+  version: 8,
+  sources: {
+    openstreetmap: {
+      type: "raster",
+      tiles: ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"],
+      tileSize: 256,
+      maxzoom: 19,
+      attribution:
+        '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a>',
+    },
+  },
+  layers: [{ id: "openstreetmap", type: "raster", source: "openstreetmap" }],
+};
 
 type GeoPost = Post & { latitude: number; longitude: number };
 
@@ -18,6 +32,20 @@ interface PostsMapProps {
   posts: Post[];
   selectedPost: Post | null;
   onSelectPost: (post: Post | null) => void;
+}
+
+function TeardropMarker({ isSelected }: { isSelected: boolean }) {
+  return (
+    <svg width="26" height="38" viewBox="0 0 26 38" aria-hidden="true">
+      <path
+        d="M13 1C6.373 1 1 6.373 1 13c0 10.5 12 24 12 24s12-13.5 12-24C25 6.373 19.627 1 13 1z"
+        fill={isSelected ? "#b91c1c" : "#ef4444"}
+        stroke="#ffffff"
+        strokeWidth="2"
+      />
+      <circle cx="13" cy="13" r="4.5" fill="#ffffff" />
+    </svg>
+  );
 }
 
 export function PostsMap({
@@ -40,15 +68,17 @@ export function PostsMap({
       ref={mapRef}
       initialViewState={{ longitude: 8.5417, latitude: 47.3769, zoom: 3 }}
       style={{ width: "100%", height: "100%" }}
-      mapStyle="https://demotiles.maplibre.org/style.json"
+      mapStyle={mapStyle}
     >
       {posts.filter(hasCoordinates).map((post) => (
         <Marker
           key={post.id}
           longitude={post.longitude}
           latitude={post.latitude}
+          anchor="bottom"
         >
           <button
+            type="button"
             onClick={(e) => {
               e.stopPropagation();
               setSelectedPost(post);
@@ -59,11 +89,9 @@ export function PostsMap({
               cursor: "pointer",
               padding: 0,
             }}
+            aria-label="Select post location"
           >
-            <MapPin
-              color={selectedPost?.id === post.id ? "green" : "black"}
-              size={32}
-            />
+            <TeardropMarker isSelected={selectedPost?.id === post.id} />
           </button>
         </Marker>
       ))}
@@ -83,6 +111,7 @@ export function PostsMap({
             <p
               style={{
                 margin: 0,
+                whiteSpace: "pre-wrap",
               }}
             >
               {selectedPost.caption}
