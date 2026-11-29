@@ -6,3 +6,29 @@ body,
   height: 100%;
   margin: 0;
 }
+
+.posts-map-popup .maplibregl-popup-content {
+  border-radius: 12px;
+  padding: 12px;
+  box-shadow: 0 10px 30px rgb(0 0 0 / 18%);
+}
+
+.posts-map-popup .maplibregl-popup-close-button {
+  top: 8px;
+  right: 8px;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 9999px;
+  background: rgb(0 0 0 / 60%);
+  color: white;
+  font-size: 20px;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.posts-map-popup .maplibregl-popup-close-button:hover {
+  background: rgb(0 0 0 / 75%);
+}

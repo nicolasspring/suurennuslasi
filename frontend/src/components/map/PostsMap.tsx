@@ -102,6 +102,7 @@ export function PostsMap({
           longitude={selectedPost.longitude}
           latitude={selectedPost.latitude}
           anchor="top"
+          className="posts-map-popup"
           maxWidth="320px"
           onClose={() => setSelectedPost(null)}
         >
