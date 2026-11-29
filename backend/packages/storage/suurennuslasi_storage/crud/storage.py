@@ -1,4 +1,5 @@
 import typing as t
+from contextlib import AsyncExitStack
 
 import aiofiles
 from botocore.exceptions import ClientError
@@ -56,3 +57,26 @@ class AsyncObjectStorage:
             await object_storage_client.delete_object(
                 Bucket=object_storage_bucket_name, Key=key
             )
+
+    @staticmethod
+    async def stream(key: str, range_header: str | None = None):
+        """Open an object; returns (metadata, async chunk iterator)."""
+        stack = AsyncExitStack()
+        client = await stack.enter_async_context(get_object_storage_client())
+        try:
+            kwargs = {"Range": range_header} if range_header else {}
+            response = await client.get_object(
+                Bucket=object_storage_bucket_name, Key=key, **kwargs
+            )
+        except BaseException:
+            await stack.aclose()
+            raise
+
+        async def chunks():
+            try:
+                async for chunk in response["Body"].iter_chunks(64 * 1024):
+                    yield chunk
+            finally:
+                await stack.aclose()
+
+        return response, chunks()
