@@ -1,39 +1,48 @@
-import { useState } from "react";
+import { useEffect, useRef } from "react";
 
-import Map, { Marker, Popup } from "react-map-gl/maplibre";
+import Map, { Marker, Popup, type MapRef } from "react-map-gl/maplibre";
 
 import { MapPin } from "lucide-react";
 
 import "maplibre-gl/dist/maplibre-gl.css";
 
-import { usePosts } from "../../features/posts/hooks/usePosts";
-
 import type { Post } from "../../features/posts/types";
 
-export function PostsMap() {
-  const { data: posts, error, isError, isLoading } = usePosts();
+type GeoPost = Post & { latitude: number; longitude: number };
 
-  const [selectedPost, setSelectedPost] = useState<Post | null>(null);
+function hasCoordinates(post: Post): post is GeoPost {
+  return post.latitude != null && post.longitude != null;
+}
 
-  if (isLoading) {
-    return <div>Loading...</div>;
-  }
+interface PostsMapProps {
+  posts: Post[];
+  selectedPost: Post | null;
+  onSelectPost: (post: Post | null) => void;
+}
 
-  if (isError) {
-    return <div role="alert">Unable to load posts: {error.message}</div>;
-  }
+export function PostsMap({
+  posts,
+  selectedPost,
+  onSelectPost: setSelectedPost,
+}: PostsMapProps) {
+  const mapRef = useRef<MapRef>(null);
+
+  useEffect(() => {
+    if (selectedPost && hasCoordinates(selectedPost)) {
+      mapRef.current?.flyTo({
+        center: [selectedPost.longitude, selectedPost.latitude],
+      });
+    }
+  }, [selectedPost]);
 
   return (
     <Map
-      initialViewState={{
-        longitude: 8.5417,
-        latitude: 47.3769,
-        zoom: 3,
-      }}
+      ref={mapRef}
+      initialViewState={{ longitude: 8.5417, latitude: 47.3769, zoom: 3 }}
       style={{ width: "100%", height: "100%" }}
       mapStyle="https://demotiles.maplibre.org/style.json"
     >
-      {posts?.map((post) => (
+      {posts.filter(hasCoordinates).map((post) => (
         <Marker
           key={post.id}
           longitude={post.longitude}
@@ -59,7 +68,7 @@ export function PostsMap() {
         </Marker>
       ))}
 
-      {selectedPost && (
+      {selectedPost && hasCoordinates(selectedPost) && (
         <Popup
           longitude={selectedPost.longitude}
           latitude={selectedPost.latitude}
