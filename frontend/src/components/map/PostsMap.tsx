@@ -1,12 +1,28 @@
 import { useEffect, useRef } from "react";
 
 import Map, { Marker, Popup, type MapRef } from "react-map-gl/maplibre";
+import type { StyleSpecification } from "maplibre-gl";
 
 import { MapPin } from "lucide-react";
 
 import "maplibre-gl/dist/maplibre-gl.css";
 
 import type { Post } from "../../features/posts/types";
+
+const mapStyle: StyleSpecification = {
+  version: 8,
+  sources: {
+    openstreetmap: {
+      type: "raster",
+      tiles: ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"],
+      tileSize: 256,
+      maxzoom: 19,
+      attribution:
+        '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a>',
+    },
+  },
+  layers: [{ id: "openstreetmap", type: "raster", source: "openstreetmap" }],
+};
 
 type GeoPost = Post & { latitude: number; longitude: number };
 
@@ -40,7 +56,7 @@ export function PostsMap({
       ref={mapRef}
       initialViewState={{ longitude: 8.5417, latitude: 47.3769, zoom: 3 }}
       style={{ width: "100%", height: "100%" }}
-      mapStyle="https://demotiles.maplibre.org/style.json"
+      mapStyle={mapStyle}
     >
       {posts.filter(hasCoordinates).map((post) => (
         <Marker
