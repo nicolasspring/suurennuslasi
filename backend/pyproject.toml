@@ -21,7 +21,23 @@ suurennuslasi-importer = { path = "services/importer", develop = true }
 black = "^26.5.1"
 isort = "^8.0.1"
 pytest = "^9.0.3"
+pytest-asyncio = "^1.0"
 watchfiles = "^1.2.0"
+
+[tool.pytest.ini_options]
+testpaths = [
+    "tests",
+    "packages/db/tests",
+    "packages/domain/tests",
+    "packages/events/tests",
+    "packages/messaging/tests",
+    "packages/storage/tests",
+    "services/api/tests",
+    "services/geoparser/tests",
+    "services/importer/tests",
+]
+addopts = ["--import-mode=importlib", "--strict-markers"]
+asyncio_mode = "strict"
 
 
 [tool.black]
