@@ -6,6 +6,7 @@ import type { StyleSpecification } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 
 import type { Post } from "../../features/posts/types";
+import { PostPopupContent } from "../posts/PostPopupContent";
 
 const mapStyle: StyleSpecification = {
   version: 8,
@@ -34,6 +35,13 @@ interface PostsMapProps {
   onSelectPost: (post: Post | null) => void;
 }
 
+const POPUP_FOCUS_PADDING = {
+  top: 56,
+  right: 24,
+  bottom: 280,
+  left: 24,
+} as const;
+
 function TeardropMarker({ isSelected }: { isSelected: boolean }) {
   return (
     <svg width="26" height="38" viewBox="0 0 26 38" aria-hidden="true">
@@ -59,6 +67,8 @@ export function PostsMap({
     if (selectedPost && hasCoordinates(selectedPost)) {
       mapRef.current?.flyTo({
         center: [selectedPost.longitude, selectedPost.latitude],
+        padding: POPUP_FOCUS_PADDING,
+        duration: 450,
       });
     }
   }, [selectedPost]);
@@ -101,22 +111,11 @@ export function PostsMap({
           longitude={selectedPost.longitude}
           latitude={selectedPost.latitude}
           anchor="top"
+          className="posts-map-popup"
+          maxWidth="320px"
           onClose={() => setSelectedPost(null)}
         >
-          <div
-            style={{
-              maxWidth: 200,
-            }}
-          >
-            <p
-              style={{
-                margin: 0,
-                whiteSpace: "pre-wrap",
-              }}
-            >
-              {selectedPost.caption}
-            </p>
-          </div>
+          <PostPopupContent post={selectedPost} />
         </Popup>
       )}
     </Map>

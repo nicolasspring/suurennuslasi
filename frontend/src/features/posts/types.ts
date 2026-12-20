@@ -1,3 +1,11 @@
+export interface PostMedia {
+  id: string;
+  filename: string;
+  mime_type: string;
+  title?: string | null;
+  position?: number | null;
+}
+
 export interface Post {
   id: string;
   caption?: string | null;
@@ -5,5 +13,5 @@ export interface Post {
   latitude?: number | null;
   longitude?: number | null;
   created_at?: string | null;
-  image_url?: string;
+  media?: PostMedia[];
 }
