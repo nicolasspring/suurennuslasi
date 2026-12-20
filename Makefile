@@ -2,7 +2,10 @@ REGISTRY := suurennuslasi
 BACKEND  := backend
 FRONTEND := frontend
 
-.PHONY: base stack all
+.PHONY: base stack all test-backend
+
+test-backend:
+	cd $(BACKEND) && poetry run pytest
 
 base:
 	docker build -t $(REGISTRY)/suurennuslasi-base:latest $(BACKEND)/docker/suurennuslasi-base/
