@@ -20,7 +20,9 @@ export function HomePage() {
     setPanel((current) => (current === name ? null : name));
   const buttonClass = (active: boolean) =>
     `inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium shadow-lg ${
-      active ? "bg-slate-900 text-white" : "bg-white text-slate-900 hover:bg-slate-100"
+      active
+        ? "bg-slate-900 text-white"
+        : "bg-white text-slate-900 hover:bg-slate-100"
     }`;
 
   useEffect(() => {
@@ -59,7 +61,11 @@ export function HomePage() {
               aria-label={sidebarOpen ? "Hide posts list" : "Show posts list"}
               aria-expanded={sidebarOpen}
             >
-              {sidebarOpen ? <PanelLeftClose size={18} /> : <PanelLeftOpen size={18} />}
+              {sidebarOpen ? (
+                <PanelLeftClose size={18} />
+              ) : (
+                <PanelLeftOpen size={18} />
+              )}
               Posts
             </button>
             <button
@@ -79,10 +85,14 @@ export function HomePage() {
               <Database size={18} /> Sources
             </button>
           </div>
-          <div className={panel === "import" ? "pointer-events-auto" : "hidden"}>
+          <div
+            className={panel === "import" ? "pointer-events-auto" : "hidden"}
+          >
             <IngestionUploader />
           </div>
-          <div className={panel === "sources" ? "pointer-events-auto" : "hidden"}>
+          <div
+            className={panel === "sources" ? "pointer-events-auto" : "hidden"}
+          >
             <SourcesPanel />
           </div>
         </div>

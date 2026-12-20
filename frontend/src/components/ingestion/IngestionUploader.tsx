@@ -53,7 +53,9 @@ export function IngestionUploader() {
     event.preventDefault();
 
     if (selectedFiles.length === 0) {
-      setSelectionError("Choose one or more ZIP archives before starting imports.");
+      setSelectionError(
+        "Choose one or more ZIP archives before starting imports.",
+      );
       return;
     }
 
@@ -74,7 +76,10 @@ export function IngestionUploader() {
       </p>
 
       <form className="mt-4 space-y-3" onSubmit={handleSubmit}>
-        <label className="block text-sm font-medium text-slate-800" htmlFor="archives">
+        <label
+          className="block text-sm font-medium text-slate-800"
+          htmlFor="archives"
+        >
           ZIP archives
         </label>
         <input
@@ -93,8 +98,8 @@ export function IngestionUploader() {
         </p>
         {selectedFiles.length > 0 && (
           <p aria-live="polite" className="text-sm text-slate-600">
-            {selectedFiles.length} archive{selectedFiles.length === 1 ? "" : "s"}{" "}
-            selected.
+            {selectedFiles.length} archive
+            {selectedFiles.length === 1 ? "" : "s"} selected.
           </p>
         )}
         {selectionError && (
@@ -125,7 +130,11 @@ export function IngestionUploader() {
           type="submit"
         >
           {uploadMutation.isPending ? (
-            <LoaderCircle aria-hidden="true" className="animate-spin" size={18} />
+            <LoaderCircle
+              aria-hidden="true"
+              className="animate-spin"
+              size={18}
+            />
           ) : (
             <Upload aria-hidden="true" size={18} />
           )}

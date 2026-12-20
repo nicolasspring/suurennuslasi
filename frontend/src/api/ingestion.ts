@@ -48,8 +48,6 @@ export async function uploadIngestionFiles(
   return { jobs, failures };
 }
 
-export async function getIngestionJobStatus(
-  jobId: string,
-): Promise<ImportJob> {
+export async function getIngestionJobStatus(jobId: string): Promise<ImportJob> {
   return apiFetch<ImportJob>(`/ingest/job/${jobId}/status`);
 }

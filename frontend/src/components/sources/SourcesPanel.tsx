@@ -46,9 +46,7 @@ function deletionDescription(source: Source): string {
     return "all associated posts";
   }
 
-  return `${source.n_posts} associated post${
-    source.n_posts === 1 ? "" : "s"
-  }`;
+  return `${source.n_posts} associated post${source.n_posts === 1 ? "" : "s"}`;
 }
 
 export function SourcesPanel() {
@@ -134,8 +132,9 @@ export function SourcesPanel() {
                           {sourceName}
                         </p>
                         <p className="mt-1 text-xs text-slate-600">
-                          {postDescription(source)} · {formatFileSize(source.size)}{" "}
-                          · {formatCreatedAt(source.created_at)}
+                          {postDescription(source)} ·{" "}
+                          {formatFileSize(source.size)} ·{" "}
+                          {formatCreatedAt(source.created_at)}
                         </p>
                       </div>
                       <button

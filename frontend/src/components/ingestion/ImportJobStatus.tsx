@@ -132,7 +132,8 @@ export function ImportJobStatus({
 
       <ol className="mt-4 space-y-2">
         {IMPORT_STEPS.map((step, index) => {
-          const isComplete = job.status === "completed" || index < currentStepIndex;
+          const isComplete =
+            job.status === "completed" || index < currentStepIndex;
           const isCurrent = index === currentStepIndex;
 
           return (
