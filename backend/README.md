@@ -42,8 +42,10 @@ The root `conftest.py` disables Pydantic settings' dotenv source before test
 modules are imported and replaces `SUURENNUSLASI_DATABASE_URL` with a dummy
 local URL. This is necessary because database settings and the engine are
 created at import time. It also blocks Python socket `connect` and `connect_ex`
-during each test. Other environment variables are not automatically cleared:
-use `monkeypatch` before the relevant code reads them.
+and asyncio loop `sock_connect` during each test, except for the internal
+connection used to create a socket pair on platforms that need it. Other
+environment variables are not automatically cleared: use `monkeypatch` before
+the relevant code reads them.
 
 This is a guard against accidental connections, not a security sandbox:
 collection-time code, subprocesses, datagram sends, and other networking

@@ -29,6 +29,17 @@ async def test_network_connections_are_blocked():
         await asyncio.open_connection("127.0.0.1", 1)
 
 
+def test_socket_pair_works():
+    left, right = socket.socketpair()
+    with left, right:
+        left.sendall(b"test")
+        assert right.recv(4) == b"test"
+
+    with socket.socket() as sock:
+        with pytest.raises(RuntimeError, match="Network connections are disabled"):
+            sock.connect(("127.0.0.1", 1))
+
+
 @pytest.mark.parametrize("method", ["connect", "connect_ex"])
 def test_socket_connections_are_blocked(method):
     with socket.socket() as sock:

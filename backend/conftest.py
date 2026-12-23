@@ -1,4 +1,7 @@
 import socket
+from asyncio import proactor_events, selector_events
+from contextvars import ContextVar
+from functools import wraps
 
 import pytest
 from pydantic_settings import DotEnvSettingsSource
@@ -19,8 +22,36 @@ def pytest_unconfigure():
 
 @pytest.fixture(autouse=True)
 def block_socket_connections(monkeypatch):
-    def blocked(*args, **kwargs):
-        raise RuntimeError("Network connections are disabled in backend tests")
+    creating_socketpair = ContextVar("creating_socketpair", default=False)
+    original_connect = socket.socket.connect
+    original_socketpair = socket.socketpair
+    blocked_message = "Network connections are disabled in backend tests"
 
-    monkeypatch.setattr(socket.socket, "connect", blocked)
+    def blocked(*args, **kwargs):
+        raise RuntimeError(blocked_message)
+
+    async def blocked_sock_connect(self, sock, address):
+        raise RuntimeError(blocked_message)
+
+    def guarded_connect(sock, address):
+        if creating_socketpair.get():
+            return original_connect(sock, address)
+        return blocked(sock, address)
+
+    @wraps(original_socketpair)
+    def socketpair(*args, **kwargs):
+        token = creating_socketpair.set(True)
+        try:
+            return original_socketpair(*args, **kwargs)
+        finally:
+            creating_socketpair.reset(token)
+
+    monkeypatch.setattr(socket.socket, "connect", guarded_connect)
     monkeypatch.setattr(socket.socket, "connect_ex", blocked)
+    monkeypatch.setattr(socket, "socketpair", socketpair)
+    monkeypatch.setattr(
+        selector_events.BaseSelectorEventLoop, "sock_connect", blocked_sock_connect
+    )
+    monkeypatch.setattr(
+        proactor_events.BaseProactorEventLoop, "sock_connect", blocked_sock_connect
+    )
