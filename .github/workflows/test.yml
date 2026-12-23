@@ -22,13 +22,26 @@ jobs:
       run:
         working-directory: backend
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Set up Python ${{ matrix.python-version }}
-        uses: actions/setup-python@v5
+        if: runner.os != 'macOS'
+        uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python-version }}
-      - name: Install poetry
-        uses: abatilo/actions-poetry@v3
+      - name: Set up Python ${{ matrix.python-version }} (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          brew install python@${{ matrix.python-version }}
+      - name: Install Poetry
+        if: runner.os != 'macOS'
+        run: |
+          pipx install poetry --python python
+          poetry env use python
+      - name: Install Poetry (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          pipx install poetry --python python${{ matrix.python-version }}
+          poetry env use python${{ matrix.python-version }}
       - name: Setup local virtual environment
         run: |
           poetry config virtualenvs.create true --local
